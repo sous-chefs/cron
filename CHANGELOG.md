@@ -2,6 +2,13 @@
 
 This file is used to list changes made in each version of the cron cookbook.
 
+## [8.1.0](https://github.com/sous-chefs/cron/compare/v8.0.1...v8.1.0) (2026-12-21)
+
+
+### Features
+
+* support configurable cron access file modes (closes [#165](https://github.com/sous-chefs/cron/issues/165), closes [#166](https://github.com/sous-chefs/cron/issues/166)) ([dc4900e](https://github.com/sous-chefs/cron/commit/dc4900e18a90cf492bd4f4f7811e94ece2fe6e84))
+
 ## [8.0.1](https://github.com/sous-chefs/cron/compare/v8.0.0...v8.0.1) (2026-12-08)
 
 
