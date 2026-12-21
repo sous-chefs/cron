@@ -2,6 +2,13 @@
 
 This file is used to list changes made in each version of the cron cookbook.
 
+## [8.0.1](https://github.com/sous-chefs/cron/compare/v8.0.0...v8.0.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* **ci:** grant PR title validation access ([d3f3bce](https://github.com/sous-chefs/cron/commit/d3f3bcead115e69b3b3ef260ae476ae83a21200d))
+
 ## [8.0.0](https://github.com/sous-chefs/cron/compare/v7.0.31...v8.0.0) (2026-05-08)
 
 
