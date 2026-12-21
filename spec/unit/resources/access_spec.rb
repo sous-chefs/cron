@@ -13,8 +13,29 @@ describe 'cron_access' do
       end
     end
 
-    it { is_expected.to create_template('/etc/cron.allow') }
+    it { is_expected.to create_template('/etc/cron.allow').with(mode: '0660') }
     it { is_expected.to render_file('/etc/cron.allow').with_content(/^alice$/) }
+  end
+
+  context 'with explicit permissions on the shared file' do
+    recipe do
+      cron_access 'alice' do
+        mode '0600'
+        action :allow
+      end
+
+      cron_access 'bob' do
+        action :allow
+      end
+
+      cron_access 'eve' do
+        mode '0640'
+        action :deny
+      end
+    end
+
+    it { is_expected.to create_template('/etc/cron.allow').with(mode: '0600') }
+    it { is_expected.to create_template('/etc/cron.deny').with(mode: '0640') }
   end
 
   context 'with action :deny' do

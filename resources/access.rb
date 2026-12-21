@@ -7,6 +7,8 @@ unified_mode true
 property :user, String,
           name_property: true
 
+property :mode, String, regex: /\A[0-7]{3,4}\z/
+
 default_action :deny
 
 action :allow do
@@ -15,7 +17,7 @@ action :allow do
       source 'cron_manage.erb'
       cookbook 'cron'
 
-      mode '0660'
+      mode(new_resource.mode || mode || '0660')
 
       variables['users'] ||= []
       variables['users'] << new_resource.user
@@ -32,7 +34,7 @@ action :deny do
       source 'cron_manage.erb'
       cookbook 'cron'
 
-      mode '0660'
+      mode(new_resource.mode || mode || '0660')
 
       variables['users'] ||= []
       variables['users'] << new_resource.user

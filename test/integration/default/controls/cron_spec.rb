@@ -58,6 +58,7 @@ control 'cron-access-01' do
   title 'cron_access manages cron.allow'
 
   describe file('/etc/cron.allow') do
+    its('mode') { should cmp '0600' }
     its('content') { should match(/^alice$/) }
     its('content') { should match(/^bob$/) }
     its('content') { should match(/^tom$/) }

@@ -17,6 +17,7 @@ new code should use `cron_access`.
 | Name   | Type   | Default | Description                                                                                    |
 | ------ | ------ | ------- | ---------------------------------------------------------------------------------------------- |
 | `user` | String |         | Username that you want to control. If not provided the resource name will be used as the user. |
+| `mode` | String | `0660` | Octal permissions for the shared allow or deny file. Set once per file or use the same mode for every user. |
 
 ## Examples
 
@@ -24,6 +25,7 @@ The following will add the user mike to the `/etc/cron.allow` file:
 
 ```ruby
 cron_access 'mike' do
+  mode '0600'
   action :allow
 end
 ```

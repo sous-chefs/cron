@@ -142,6 +142,7 @@ end
 ##########################
 
 cron_access 'alice' do
+  mode '0600'
   action :allow
 end
 
