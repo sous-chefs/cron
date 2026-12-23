@@ -6,51 +6,43 @@ module Cron
       module_function
 
       def validate_numeric(spec, min, max)
-        return true if spec == '*'
+        return false if spec.to_s.empty?
 
-        if spec.respond_to? :to_int
-          return false unless spec.between?(min, max)
-          return true
-        end
+        spec.to_s.split(',', -1).all? do |entry|
+          parts = %r{\A(\*|\d+)(?:-(\d+))?(?:/(\d+))?\z}.match(entry)
+          next false unless parts
 
-        # Lists of invidual values, ranges, and step values all share the validity range for type
-        spec.split(%r{\/|-|,}).each do |x|
-          next if x == '*'
-          return false unless x =~ /^\d+$/
-          x = x.to_i
-          return false unless x.between?(min, max)
+          first, last, step = parts.captures
+          next false if step && (step.to_i.zero? || (first != '*' && !last))
+          next last.nil? if first == '*'
+
+          first.to_i.between?(min, max) && (!last || last.to_i.between?(first.to_i, max))
         end
-        true
+      end
+
+      def expand_names(spec, names, offset)
+        return spec unless spec.is_a?(String)
+
+        spec.gsub(%r{(?<![[:alnum:]/])[a-z]{3}(?![[:alnum:]])}i) do |word|
+          index = names.index(word.downcase)
+          index ? (index + offset).to_s : word
+        end
+      end
+
+      def month_numbers(spec)
+        expand_names(spec, %w(jan feb mar apr may jun jul aug sep oct nov dec), 1)
+      end
+
+      def weekday_numbers(spec)
+        expand_names(spec, %w(sun mon tue wed thu fri sat), 0)
       end
 
       def validate_month(spec)
-        return true if spec == '*'
-        if spec.respond_to? :to_int
-          validate_numeric(spec, 1, 12)
-        elsif spec.respond_to? :to_str
-          return true if spec == '*'
-          # Named abbreviations are permitted but not as part of a range or with stepping
-          return true if %w(jan feb mar apr may jun jul aug sep oct nov dec).include? spec.downcase
-          # 1-12 are legal for months
-          validate_numeric(spec, 1, 12)
-        else
-          false
-        end
+        validate_numeric(month_numbers(spec), 1, 12)
       end
 
       def validate_dow(spec)
-        return true if spec == '*'
-        if spec.respond_to? :to_int
-          validate_numeric(spec, 0, 7)
-        elsif spec.respond_to? :to_str
-          return true if spec == '*'
-          # Named abbreviations are permitted but not as part of a range or with stepping
-          return true if %w(sun mon tue wed thu fri sat).include? spec.downcase
-          # 0-7 are legal for days of week
-          validate_numeric(spec, 0, 7)
-        else
-          false
-        end
+        validate_numeric(weekday_numbers(spec), 0, 7)
       end
     end
   end

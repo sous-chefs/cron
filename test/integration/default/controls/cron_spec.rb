@@ -64,3 +64,10 @@ control 'cron-access-01' do
     its('content') { should match(/^tom$/) }
   end
 end
+
+describe file('/etc/cron.d/scheduled-report') do
+  its('content') { should include '* * * 1-3,12 1-5 root /bin/true' }
+  its('content') { should include 'REGION="west coast"' }
+  its('content') { should include 'MAILTO=""' }
+  its('content') { should include "# scheduled\n# report" }
+end
