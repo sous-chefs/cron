@@ -53,3 +53,17 @@ cron_d 'Setup the daily usage cron job' do
   user    'appuser'
 end
 ```
+
+## Scheduling and environment controls
+
+Named months and weekdays in lists and ranges become numeric values.
+Use ascending ranges and positive steps on a wildcard or range.
+The resource rejects incomplete schedules, blank commands, negative
+random delays and malformed environment names or multiline values.
+
+Use `cron_tz` and `mailfrom` with daemons supporting CRON_TZ and MAILFROM.
+An empty `mailto` disables mail. Environment values containing spaces
+are quoted for cron. Each line of a multiline comment is prefixed with #.
+
+Set `file_group` to manage file group ownership and `template_source`
+to select a template from the configured cookbook.

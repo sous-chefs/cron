@@ -42,7 +42,11 @@ property :weekday, [Integer, String],
             'should be a valid weekday spec' => ->(spec) { ::Cron::Cookbook::CronHelpers.validate_dow(spec) },
           }
 
-property :command, String
+property :command, String, callbacks: { 'must not be blank' => proc { |v| !v.strip.empty? } }
+property :file_group, String
+property :template_source, String, default: 'cron.d.erb'
+property :mailfrom, String, regex: /\A[^\r\n]+\z/
+property :cron_tz, String, regex: /\A\S+\z/
 
 property :user, String,
           default: 'root'
@@ -58,12 +62,17 @@ property :shell, String
 property :comment, String
 
 property :environment, Hash,
+          callbacks: {
+            'must contain variable names and single-line values' => proc do |vars|
+              vars.all? { |key, value| key.to_s.match?(/\A[A-Za-z_]\w*\z/) && !value.to_s.match?(/[\r\n]/) }
+            end,
+          },
           default: {}
 
 property :mode, [String, Integer],
           default: '0600'
 
-property :random_delay, Integer
+property :random_delay, Integer, callbacks: { 'must be nonnegative' => proc { |v| v >= 0 } }
 
 default_action :create
 
@@ -93,7 +102,8 @@ action_class do
 
     template "/etc/cron.d/#{sanitized_name}" do # rubocop:disable Chef/Modernize/CronDFileOrTemplate
       cookbook new_resource.cookbook
-      source 'cron.d.erb'
+      source new_resource.template_source
+      group new_resource.file_group if new_resource.file_group
       mode new_resource.mode
       variables(
         name: sanitized_name,
@@ -101,11 +111,13 @@ action_class do
         minute: new_resource.minute,
         hour: new_resource.hour,
         day: new_resource.day,
-        month: new_resource.month,
-        weekday: new_resource.weekday,
+        month: ::Cron::Cookbook::CronHelpers.month_numbers(new_resource.month),
+        weekday: ::Cron::Cookbook::CronHelpers.weekday_numbers(new_resource.weekday),
         command: new_resource.command,
         user: new_resource.user,
         mailto: new_resource.mailto,
+        mailfrom: new_resource.mailfrom,
+        cron_tz: new_resource.cron_tz,
         path: new_resource.path,
         home: new_resource.home,
         shell: new_resource.shell,

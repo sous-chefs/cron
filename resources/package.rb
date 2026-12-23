@@ -8,6 +8,8 @@ include ::Cron::Cookbook::Helpers
 property :packages, [String, Array],
           default: lazy { default_cron_package }
 
+property :package_version, [String, Array]
+
 default_action :install
 
 action_class do
@@ -16,6 +18,7 @@ action_class do
   def do_package_action(action)
     package 'cron' do
       package_name new_resource.packages
+      version new_resource.package_version if action == :install && new_resource.package_version
       action action
     end
   end

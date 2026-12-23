@@ -159,3 +159,12 @@ cron_manage 'Bill breaks things. Take away cron' do # rubocop: disable Chef/Mode
   user 'bill'
   action :deny
 end
+
+cron_d 'scheduled.report' do
+  month 'jan-mar,dec'
+  weekday 'Mon-Fri'
+  command '/bin/true'
+  mailto ''
+  comment "scheduled\nreport"
+  environment 'REGION' => 'west coast'
+end

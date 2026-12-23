@@ -29,3 +29,6 @@ cron_package 'cron' do
   packages 'cron-special-package'
 end
 ```
+
+Use `package_version` to pin a version on install. For multiple packages
+supply a corresponding list of versions. Upgrade and remove are unchanged.
